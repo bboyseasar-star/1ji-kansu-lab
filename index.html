@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1次関数ラボ｜中2 数学 第3章</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">📈</span>
+    <div>
+      <h1>1次関数ラボ</h1>
+      <p class="subtitle">中学2年 数学 第3章 <span class="chip">y = ax + b</span></p>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-view="home" class="active">🏠 ホーム</button>
+  <button data-view="lab">🎚️ グラフ実験室</button>
+  <button data-view="rate">📈 変化の割合</button>
+  <button data-view="find">✏️ 式を求める</button>
+  <button data-view="system">⚡ 連立と交点</button>
+  <button data-view="apply">🔥 応用＆テスト</button>
+</nav>
+
+<main id="app">
+  <!-- ========== HOME ========== -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <h2>中火と強火、どちらで沸かす？🍲</h2>
+      <p>鍋に20℃の水を2L入れて熱すると、水の温度は一定の割合で上がっていきます。<br>
+      時間と温度の関係を <b>式・表・グラフ</b> で調べると、ガス代まで予想できる——これが <b>1次関数</b> の力です。</p>
+    </div>
+
+    <h3 class="section-title">この章でできるようになること</h3>
+    <div class="card-grid">
+      <div class="card" data-go="lab">
+        <div class="card-ico">🎚️</div>
+        <h4>1節・2節｜グラフ実験室</h4>
+        <p>傾き <b>a</b> と切片 <b>b</b> をスライダーで動かして、<code>y=ax+b</code> のグラフが変わる様子を体感。表・傾きの三角形も連動。</p>
+      </div>
+      <div class="card" data-go="rate">
+        <div class="card-ico">📈</div>
+        <h4>2節｜変化の割合</h4>
+        <p>「xが増えるとyはどれだけ増える？」変化の割合 = (yの増加量)÷(xの増加量) を練習で身につける。</p>
+      </div>
+      <div class="card" data-go="find">
+        <div class="card-ico">✏️</div>
+        <h4>3節｜式を求める道場</h4>
+        <p>傾きと1点、または2点から <code>y=ax+b</code> を求める。自動採点つきの練習問題。</p>
+      </div>
+      <div class="card" data-go="system">
+        <div class="card-ico">⚡</div>
+        <h4>3節｜連立方程式と交点</h4>
+        <p>2つの直線の交点 = 連立方程式の解。グラフで「なぜそうなるか」が一目で分かる。</p>
+      </div>
+      <div class="card" data-go="apply">
+        <div class="card-ico">🔥</div>
+        <h4>4節｜応用シミュレーター</h4>
+        <p>教科書の「お湯を沸かす」問題を体験。最後に確認テストで力だめし。</p>
+      </div>
+      <div class="card ghost">
+        <div class="card-ico">🎯</div>
+        <h4>学習のゴール</h4>
+        <p>身のまわりの2つの数量の変化に着目し、1次関数とみなして問題を解決する力を身につけよう。</p>
+      </div>
+    </div>
+
+    <h3 class="section-title">まず覚える3つの言葉</h3>
+    <div class="term-grid">
+      <div class="term"><b>傾き a</b><span>xが1増えるときのyの増加量＝変化の割合</span></div>
+      <div class="term"><b>切片 b</b><span>x=0 のときのyの値＝y軸との交点</span></div>
+      <div class="term"><b>変化の割合</b><span>(yの増加量)÷(xの増加量)、1次関数では一定でa</span></div>
+    </div>
+  </section>
+
+  <!-- ========== LAB ========== -->
+  <section class="view" id="view-lab">
+    <h2>🎚️ グラフ実験室</h2>
+    <p class="lead">スライダーで <b>a（傾き）</b> と <b>b（切片）</b> を動かすと、グラフ・式・表がいっせいに変わります。</p>
+    <div class="lab-layout">
+      <div class="lab-canvas-wrap">
+        <canvas id="labCanvas" width="520" height="520"></canvas>
+        <div class="formula-badge" id="labFormula">y = 2x + 3</div>
+      </div>
+      <div class="lab-controls">
+        <div class="slider-row">
+          <label>傾き a = <output id="aOut">2</output></label>
+          <input type="range" id="aSlider" min="-5" max="5" step="0.5" value="2">
+        </div>
+        <div class="slider-row">
+          <label>切片 b = <output id="bOut">3</output></label>
+          <input type="range" id="bSlider" min="-8" max="8" step="1" value="3">
+        </div>
+        <div class="toggle-row">
+          <label><input type="checkbox" id="showTri" checked> 傾きの三角形を表示</label>
+          <label><input type="checkbox" id="showBase"> 比例 y=ax を重ねる</label>
+        </div>
+        <div class="readout" id="labReadout"></div>
+        <table class="mini-table" id="labTable"></table>
+        <div class="hint" id="labHint"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== RATE ========== -->
+  <section class="view" id="view-rate">
+    <h2>📈 変化の割合トレーナー</h2>
+    <p class="lead">1次関数 <span id="rateFunc">y = 2x + 3</span> で、xが <b id="rateX1">1</b> から <b id="rateX2">4</b> まで増えるとき…</p>
+    <div class="rate-layout">
+      <canvas id="rateCanvas" width="460" height="460"></canvas>
+      <div class="rate-panel">
+        <p>xの増加量と、yの増加量はそれぞれいくつ？<br>変化の割合を求めよう。</p>
+        <div class="input-line"><label>xの増加量</label><input type="number" id="dxIn" placeholder="?"></div>
+        <div class="input-line"><label>yの増加量</label><input type="number" id="dyIn" placeholder="?"></div>
+        <div class="input-line"><label>変化の割合</label><input type="text" id="rateIn" placeholder="?"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="rateCheck">答え合わせ</button>
+          <button class="btn" id="rateNew">次の問題 ▶</button>
+        </div>
+        <div class="result" id="rateResult"></div>
+        <div class="hint">ヒント：変化の割合は傾き a と同じで、いつも一定だよ。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FIND ========== -->
+  <section class="view" id="view-find">
+    <h2>✏️ 式を求める道場</h2>
+    <p class="lead">条件を読んで <code>y = ax + b</code> の形で答えよう。a と b を入力して採点！</p>
+    <div class="find-layout">
+      <canvas id="findCanvas" width="460" height="460"></canvas>
+      <div class="find-panel">
+        <div class="problem-box" id="findProblem"></div>
+        <div class="input-line"><label>a =</label><input type="text" id="findA" placeholder="傾き"></div>
+        <div class="input-line"><label>b =</label><input type="text" id="findB" placeholder="切片"></div>
+        <div class="answer-preview" id="findPreview">y = a x + b</div>
+        <div class="btn-row">
+          <button class="btn primary" id="findCheck">答え合わせ</button>
+          <button class="btn" id="findReveal">解き方を見る</button>
+          <button class="btn" id="findNew">次の問題 ▶</button>
+        </div>
+        <div class="result" id="findResult"></div>
+        <div class="solution" id="findSolution"></div>
+        <div class="mode-row">
+          <span>出題タイプ：</span>
+          <button class="seg active" data-mode="point">傾き＋1点</button>
+          <button class="seg" data-mode="two">2点を通る</button>
+          <button class="seg" data-mode="mix">ミックス</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SYSTEM ========== -->
+  <section class="view" id="view-system">
+    <h2>⚡ 連立方程式と交点</h2>
+    <p class="lead">2つの直線の <b>交点</b> が、連立方程式の <b>解</b>。式を動かして確かめよう。</p>
+    <div class="sys-layout">
+      <canvas id="sysCanvas" width="520" height="520"></canvas>
+      <div class="sys-panel">
+        <div class="eq-block" style="border-color:var(--blue)">
+          <h4>直線①</h4>
+          <div class="slider-row small"><label>a₁ = <output id="sa1">1</output></label><input type="range" id="ia1" min="-4" max="4" step="0.5" value="1"></div>
+          <div class="slider-row small"><label>b₁ = <output id="sb1">-1</output></label><input type="range" id="ib1" min="-8" max="8" step="1" value="-1"></div>
+          <div class="eqline" id="eq1">y = x − 1</div>
+        </div>
+        <div class="eq-block" style="border-color:var(--red)">
+          <h4>直線②</h4>
+          <div class="slider-row small"><label>a₂ = <output id="sa2">-2</output></label><input type="range" id="ia2" min="-4" max="4" step="0.5" value="-2"></div>
+          <div class="slider-row small"><label>b₂ = <output id="sb2">5</output></label><input type="range" id="ib2" min="-8" max="8" step="1" value="5"></div>
+          <div class="eqline" id="eq2">y = −2x + 5</div>
+        </div>
+        <div class="intersect" id="sysResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== APPLY ========== -->
+  <section class="view" id="view-apply">
+    <h2>🔥 応用シミュレーター</h2>
+    <p class="lead">教科書の問題：20℃の水2Lを熱します。火力を選んで、沸騰（100℃）までの時間とガス代を予想しよう。</p>
+    <div class="apply-layout">
+      <canvas id="applyCanvas" width="520" height="460"></canvas>
+      <div class="apply-panel">
+        <div class="fire-select">
+          <button class="fire active" data-fire="strong">🔥強火<small>8.0℃/分・36円/h</small></button>
+          <button class="fire" data-fire="medium">🔥中火<small>5.0℃/分・20円/h</small></button>
+          <button class="fire" data-fire="weak">🔥弱火<small>1.5℃/分・5円/h</small></button>
+        </div>
+        <div class="apply-readout" id="applyReadout"></div>
+        <div class="sim-row">
+          <button class="btn primary" id="simRun">▶ 加熱スタート</button>
+          <button class="btn" id="simReset">リセット</button>
+        </div>
+        <div class="apply-note">
+          式：<b id="applyEq">y = 8x + 20</b>（x=時間[分]、y=温度[℃]）<br>
+          一定の割合で上がると考えると、温度は傾き＝火力、切片＝最初の20℃の1次関数になるね。
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">📝 確認テスト（全5問）</h3>
+    <div class="quiz" id="quiz"></div>
+    <div class="quiz-footer">
+      <button class="btn primary" id="quizGrade">採点する</button>
+      <div class="quiz-score" id="quizScore"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">中学2年 数学 第3章「1次関数」学習アプリ ／ ブラウザだけで動く教材</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
