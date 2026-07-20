@@ -347,80 +347,80 @@ const redraw={};
 })();
 
 /* =========================================================
-   5) 応用シミュレーター（お湯を沸かす）
+   5) 応用シミュレーター（エアコン運転モードと電気料金）
    ========================================================= */
 (function applyModule(){
   const g=new Grapher(document.getElementById("applyCanvas"),10); // 後で自前スケールにするため未使用
   const cv=document.getElementById("applyCanvas"), ctx=cv.getContext("2d");
   const W=cv.width, H=cv.height;
-  const fires={ strong:{rate:8.0,cost:36,name:"強火"}, medium:{rate:5.0,cost:20,name:"中火"}, weak:{rate:1.5,cost:5,name:"弱火"} };
-  let fire="strong", t=0, timer=null;
+  const teams={ eco:{rate:20,name:"節電"}, normal:{rate:25,name:"標準"}, powerful:{rate:30,name:"強"} };
+  const baseFee=900, targetFee=1200;
+  let team="eco", t=0, timer=null;
   const readout=document.getElementById("applyReadout");
   const eqEl=document.getElementById("applyEq");
 
-  // 自前グラフ：x=0..maxX 分, y=0..100℃
-  function maxX(){ return Math.ceil((100-20)/fires[fire].rate)+4; }
+  // 自前グラフ：x=0..maxX 時間, y=0..1200 円
+  function maxX(){ return 16; }
   function X(x){ return 54 + x/maxX()*(W-74); }
-  function Y(y){ return H-36 - y/100*(H-60); }
+  function Y(y){ return H-36 - y/targetFee*(H-60); }
 
   function frame(tNow){
     ctx.clearRect(0,0,W,H);
     // grid
     ctx.strokeStyle=COL.grid; ctx.lineWidth=1;
-    for(let y=0;y<=100;y+=20){ ctx.beginPath(); ctx.moveTo(X(0),Y(y)); ctx.lineTo(X(maxX()),Y(y)); ctx.stroke();
+    for(let y=0;y<=targetFee;y+=100){ ctx.beginPath(); ctx.moveTo(X(0),Y(y)); ctx.lineTo(X(maxX()),Y(y)); ctx.stroke();
       ctx.fillStyle=COL.muted; ctx.font="11px system-ui"; ctx.textAlign="right"; ctx.fillText(y, X(0)-6, Y(y)+4); }
     const xstep=Math.max(1,Math.round(maxX()/8));
-    for(let x=0;x<=maxX();x+=xstep){ ctx.strokeStyle=COL.grid2; ctx.beginPath(); ctx.moveTo(X(x),Y(0)); ctx.lineTo(X(x),Y(100)); ctx.stroke();
+    for(let x=0;x<=maxX();x+=xstep){ ctx.strokeStyle=COL.grid2; ctx.beginPath(); ctx.moveTo(X(x),Y(0)); ctx.lineTo(X(x),Y(targetFee)); ctx.stroke();
       ctx.fillStyle=COL.muted; ctx.textAlign="center"; ctx.fillText(x, X(x), Y(0)+16); }
     // 軸ラベル
-    ctx.fillStyle=COL.muted; ctx.textAlign="left"; ctx.fillText("温度y(℃)", X(0)-6, Y(100)-8);
-    ctx.fillText("時間x(分)", X(maxX())-54, Y(0)+30);
-    // 100℃ 沸騰ライン
-    ctx.strokeStyle=COL.red; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(X(0),Y(100)); ctx.lineTo(X(maxX()),Y(100)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle=COL.red; ctx.textAlign="left"; ctx.fillText("沸騰 100℃", X(maxX())-70, Y(100)-6);
+    ctx.fillStyle=COL.muted; ctx.textAlign="left"; ctx.fillText("今月ここまでの料金y(円)", X(0)-6, Y(targetFee)-8);
+    ctx.fillText("使用時間x(時)", X(maxX())-64, Y(0)+30);
+    // 目標料金ライン
+    ctx.strokeStyle=COL.red; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(X(0),Y(targetFee)); ctx.lineTo(X(maxX()),Y(targetFee)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=COL.red; ctx.textAlign="left"; ctx.fillText("目標 1,200円", X(maxX())-88, Y(targetFee)-6);
 
-    const r=fires[fire].rate;
-    const boilX=(100-20)/r;
+    const r=teams[team].rate;
+    const finishX=(targetFee-baseFee)/r;
     // 直線（描画ぶん）
-    const drawX=Math.min(tNow, boilX);
+    const drawX=Math.min(tNow, finishX);
     ctx.strokeStyle=COL.amber; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(X(0),Y(20)); ctx.lineTo(X(drawX),Y(Math.min(100,20+r*drawX))); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0),Y(baseFee)); ctx.lineTo(X(drawX),Y(Math.min(targetFee,baseFee+r*drawX))); ctx.stroke();
     // 現在点
-    const cy=Math.min(100,20+r*tNow);
+    const cy=Math.min(targetFee,baseFee+r*tNow);
     if(tNow>0){
-      ctx.fillStyle=COL.green; ctx.beginPath(); ctx.arc(X(Math.min(tNow,boilX)),Y(cy),6,0,7); ctx.fill();
+      ctx.fillStyle=COL.green; ctx.beginPath(); ctx.arc(X(Math.min(tNow,finishX)),Y(cy),6,0,7); ctx.fill();
     }
     // 切片
-    ctx.fillStyle=COL.amber; ctx.beginPath(); ctx.arc(X(0),Y(20),5,0,7); ctx.fill();
-    ctx.fillStyle=COL.ink; ctx.fillText("20℃", X(0)+8, Y(20)+4);
+    ctx.fillStyle=COL.amber; ctx.beginPath(); ctx.arc(X(0),Y(baseFee),5,0,7); ctx.fill();
+    ctx.fillStyle=COL.ink; ctx.fillText("900円", X(0)+8, Y(baseFee)+4);
   }
 
   function update(){
-    const f=fires[fire], r=f.rate, boil=(100-20)/r;
-    eqEl.textContent=`y = ${r}x + 20`;
-    const cost=(boil/60)*f.cost;
-    readout.innerHTML=`<b>${f.name}</b>（${r}℃/分）<br>
-      100℃まで：<b>${boil.toFixed(1)}分</b><br>
-      ガス代：約 <b>${cost.toFixed(1)}円</b>（${f.cost}円/h × ${boil.toFixed(1)}分）`;
+    const selectedTeam=teams[team], r=selectedTeam.rate, finish=(targetFee-baseFee)/r;
+    eqEl.textContent=`y = ${r}x + ${baseFee}`;
+    readout.innerHTML=`<b>${selectedTeam.name}</b>（${r}円/時）<br>
+      式：<b>y = ${r}x + ${baseFee}</b><br>
+      1,200円まで：<b>${finish}時間</b>（${targetFee.toLocaleString()} − ${baseFee}）÷ ${r} = ${finish}`;
     frame(t);
   }
   function run(){
     if(timer) cancelAnimationFrame(timer);
-    t=0; const boil=(100-20)/fires[fire].rate;
+    t=0; const finish=(targetFee-baseFee)/teams[team].rate;
     const start=performance.now();
     function step(now){
-      t=(now-start)/1000* Math.max(1,boil/4); // 約4秒で沸騰
-      if(t>=boil){ t=boil; frame(t); timer=null; readoutDone(); return; }
+      t=(now-start)/1000* Math.max(1,finish/4); // 約4秒で完成
+      if(t>=finish){ t=finish; frame(t); timer=null; readoutDone(); return; }
       frame(t); timer=requestAnimationFrame(step);
     }
     timer=requestAnimationFrame(step);
   }
   function readoutDone(){
-    const f=fires[fire], boil=(100-20)/f.rate, cost=(boil/60)*f.cost;
-    readout.innerHTML+=`<br><span style="color:var(--green)">🎉 沸騰！ ${boil.toFixed(1)}分 / 約${cost.toFixed(1)}円</span>`;
+    const selectedTeam=teams[team], finish=(targetFee-baseFee)/selectedTeam.rate;
+    readout.innerHTML+=`<br><span style="color:var(--green)">🎉 到達！ ${finish}時間で1,200円</span>`;
   }
-  document.querySelectorAll(".fire").forEach(b=>{
-    b.onclick=()=>{ document.querySelectorAll(".fire").forEach(x=>x.classList.remove("active")); b.classList.add("active"); fire=b.dataset.fire; if(timer){cancelAnimationFrame(timer);timer=null;} t=0; update(); };
+  document.querySelectorAll(".team").forEach(b=>{
+    b.onclick=()=>{ document.querySelectorAll(".team").forEach(x=>x.classList.remove("active")); b.classList.add("active"); team=b.dataset.team; if(timer){cancelAnimationFrame(timer);timer=null;} t=0; update(); };
   });
   document.getElementById("simRun").onclick=run;
   document.getElementById("simReset").onclick=()=>{ if(timer){cancelAnimationFrame(timer);timer=null;} t=0; update(); };

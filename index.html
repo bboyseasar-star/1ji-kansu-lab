@@ -23,16 +23,16 @@
   <button data-view="rate">📈 変化の割合</button>
   <button data-view="find">✏️ 式を求める</button>
   <button data-view="system">⚡ 連立と交点</button>
-  <button data-view="apply">🔥 応用＆テスト</button>
+  <button data-view="apply">💡 応用＆テスト</button>
 </nav>
 
 <main id="app">
   <!-- ========== HOME ========== -->
   <section class="view active" id="view-home">
     <div class="hero">
-      <h2>中火と強火、どちらで沸かす？🍲</h2>
-      <p>鍋に20℃の水を2L入れて熱すると、水の温度は一定の割合で上がっていきます。<br>
-      時間と温度の関係を <b>式・表・グラフ</b> で調べると、ガス代まで予想できる——これが <b>1次関数</b> の力です。</p>
+      <h2>エアコンの運転モードで、電気料金はどう変わる？💡</h2>
+      <p>今月ここまでの電気料金が、基本額やそれまでの使用分を含めて900円だとします。エアコンを一定の条件で使うとき、<br>
+      使用時間と料金の関係を <b>式・表・グラフ</b> で調べる——これが <b>1次関数</b> の力です。</p>
     </div>
 
     <h3 class="section-title">この章でできるようになること</h3>
@@ -58,9 +58,9 @@
         <p>2つの直線の交点 = 連立方程式の解。グラフで「なぜそうなるか」が一目で分かる。</p>
       </div>
       <div class="card" data-go="apply">
-        <div class="card-ico">🔥</div>
+        <div class="card-ico">💡</div>
         <h4>4節｜応用シミュレーター</h4>
-        <p>教科書の「お湯を沸かす」問題を体験。最後に確認テストで力だめし。</p>
+        <p>アプリ独自の電気料金モデルで、運転モードごとの料金の変わり方を比べよう。</p>
       </div>
       <div class="card ghost">
         <div class="card-ico">🎯</div>
@@ -181,25 +181,26 @@
 
   <!-- ========== APPLY ========== -->
   <section class="view" id="view-apply">
-    <h2>🔥 応用シミュレーター</h2>
-    <p class="lead">教科書の問題：20℃の水2Lを熱します。火力を選んで、沸騰（100℃）までの時間とガス代を予想しよう。</p>
+    <h2>💡 応用シミュレーター</h2>
+    <p class="lead">夏のある日、家庭では今月ここまでに、基本料金とそれまでの使用分を合わせて900円の電気料金がかかっています。これからエアコンを同じモードで続けて使うと、料金は1時間ごとに一定額ずつ増えるとします。節電・標準・強のどのモードなら、今月ここまでの料金が1,200円に達するまで何時間かかるでしょうか。</p>
     <div class="apply-layout">
       <canvas id="applyCanvas" width="520" height="460"></canvas>
       <div class="apply-panel">
-        <div class="fire-select">
-          <button class="fire active" data-fire="strong">🔥強火<small>8.0℃/分・36円/h</small></button>
-          <button class="fire" data-fire="medium">🔥中火<small>5.0℃/分・20円/h</small></button>
-          <button class="fire" data-fire="weak">🔥弱火<small>1.5℃/分・5円/h</small></button>
+        <div class="team-select">
+          <button class="team active" data-team="eco">節電<small>20円/時</small></button>
+          <button class="team" data-team="normal">標準<small>25円/時</small></button>
+          <button class="team" data-team="powerful">強<small>30円/時</small></button>
         </div>
         <div class="apply-readout" id="applyReadout"></div>
         <div class="sim-row">
-          <button class="btn primary" id="simRun">▶ 加熱スタート</button>
+          <button class="btn primary" id="simRun">▶ 使用スタート</button>
           <button class="btn" id="simReset">リセット</button>
         </div>
         <div class="apply-note">
-          式：<b id="applyEq">y = 8x + 20</b>（x=時間[分]、y=温度[℃]）<br>
-          一定の割合で上がると考えると、温度は傾き＝火力、切片＝最初の20℃の1次関数になるね。
+          式：<b id="applyEq">y = 20x + 900</b>（x=使用時間[時]、y=今月ここまでの料金[円]）<br>
+          この教材では、同じモードを続け、1時間当たりの料金増加を一定とみなします。料金は、傾き＝1時間当たりの料金、切片＝使い始める前の900円の1次関数になるね。実際の料金は契約・機種・外気温・使い方で変わります。
         </div>
+        <p class="apply-disclaimer">※数値は、一次関数を学ぶためにこのアプリで設定した学習用の条件です。</p>
       </div>
     </div>
 
