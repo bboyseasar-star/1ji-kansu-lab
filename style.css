@@ -178,6 +178,9 @@ input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
 .quiz-score{font-size:18px;font-weight:700}
 
 .foot{text-align:center;color:var(--muted);font-size:12px;padding:24px;border-top:1px solid var(--line)}
+.legal-links{margin-top:8px}
+.legal-links a{color:#9fc2ff;text-underline-offset:3px}
+.legal-links a:hover{color:#d8e7ff}
 
 /* ---- responsive ---- */
 @media(max-width:900px){

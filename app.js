@@ -119,6 +119,15 @@ function fmtNum(n){
   return n.toFixed(2);
 }
 function gcd(a,b){ return b?gcd(b,a%b):a; }
+function parseStrictFraction(s){
+  s=(s||"").trim().replace(/[−－]/g,"-");
+  if(/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)) return Number(s);
+  if(!/^[+-]?\d+\/[+-]?\d+$/.test(s)) return NaN;
+
+  const [p,q]=s.split("/").map(Number);
+  if(q===0 || Math.abs(q)===1 || gcd(Math.abs(p),Math.abs(q))!==1) return NaN;
+  return p/q;
+}
 function fmtEq(a,b){
   let s="y = ";
   if(a===0) s+="0";
@@ -225,9 +234,12 @@ const redraw={};
   }
   document.getElementById("rateCheck").onclick=()=>{
     const dx=x2-x1, dy=a*x2-(a*x1), rate=a;
-    const udx=parseFloat(dxIn.value), udy=parseFloat(dyIn.value);
+    const isExactInteger = value => /^[+-]?\d+$/.test((value||"").trim());
+    const udx=isExactInteger(dxIn.value) ? Number(dxIn.value) : NaN;
+    const udy=isExactInteger(dyIn.value) ? Number(dyIn.value) : NaN;
     const ur=(rateIn.value||"").trim();
-    const okR = Math.abs(parseFloat(ur)-rate)<1e-9 || ur===fmtNum(rate);
+    const userRate=parseStrictFraction(ur);
+    const okR = Number.isFinite(userRate) && Math.abs(userRate-rate)<1e-9;
     if(udx===dx && udy===dy && okR){
       res.textContent="✅ 正解！変化の割合はいつも傾き a と同じ。";
       res.className="result ok";
@@ -277,10 +289,13 @@ const redraw={};
     updatePreview(); draw(false);
   }
   function parseFrac(s){
-    s=(s||"").trim().replace("−","-");
-    if(s==="") return NaN;
-    if(s.includes("/")){ const[p,q]=s.split("/"); return parseFloat(p)/parseFloat(q); }
-    return parseFloat(s);
+    s=(s||"").trim().replace(/[−－]/g,"-");
+    if(/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)) return Number(s);
+    if(!/^[+-]?\d+\/[+-]?\d+$/.test(s)) return NaN;
+
+    const [p,q]=s.split("/").map(Number);
+    if(q===0 || Math.abs(q)===1 || gcd(Math.abs(p),Math.abs(q))!==1) return NaN;
+    return p/q;
   }
   function updatePreview(){
     const a=parseFrac(aIn.value), b=parseFrac(bIn.value);
